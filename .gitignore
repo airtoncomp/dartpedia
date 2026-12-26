@@ -23,6 +23,8 @@ doc/api/
 *.swp
 /*/*.swo
 *.swo
+*/bin/*.swp
+*/bin/*.swo
 
 *~
 *.un~
