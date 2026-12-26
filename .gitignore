@@ -1,0 +1,29 @@
+.dart_tool/
+build/
+# pubspec.lock
+doc/api/
+.env*
+*.dart.js
+*.info.json
+*.js_
+*.js.deps
+*.js.map
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# --- Vim ---
+# Swap, backup, and undo files
+[._]*.s[a-v][a-z]
+!*.svg  # Don't ignore SVG files
+[._]*.sw[a-p]
+[._]s[a-rt-v][a-z]
+[._]ss[a-gi-z]
+[._]sw[a-p]
+
+*~
+*.un~
+
+Session.vim
+Sessionx.vim
+.netrwhist
+tags
