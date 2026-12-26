@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:collection';
+import 'command_runner_base.dart';
+
 enum OptionType {flag, option}
 
 abstract class CliElement {
@@ -21,7 +25,7 @@ class Option extends CliElement {
     @override final String name;
     @override final OptionType type;
     @override final String? help;
-    @override final String? defaultValue;
+    @override final Object? defaultValue;
     @override final String? valueHelp;
 
     final String? abbr;
@@ -36,8 +40,67 @@ class Option extends CliElement {
     }
 }
 
+abstract class Command extends CliElement {
+    @override String get name;
+    @override String? help;
+    @override Object? defaultValue;
+    @override String? valueHelp;
+
+    String get description;
+    bool get requiresArgument => false;
+    late CommandRunner runner;
+
+    final List<Option> _options = [];
+
+    UnmodifiableSetView<Option> get options => UnmodifiableSetView(_options.toSet());
+
+    void addFlag(
+        String name, {
+        String? help,
+        String? abbr,
+        String? valueHelp,
+    }) {
+        _options.add(
+            Option(
+                name,
+                help: help,
+                abbr: abbr,
+                defaultValue: false,
+                valueHelp: valueHelp,
+                type: OptionType.flag,
+            ),
+        );
+    }
+
+    void addOption(
+        String name, {
+        String? help,
+        String? abbr,
+        String? defaultValue,
+        String? valueHelp,
+    }){
+        _options.add(
+            Option(
+                name,
+                help: help,
+                abbr: abbr,
+                defaultValue: defaultValue,
+                valueHelp: valueHelp,
+                type: OptionType.option,
+            ),
+        );
+    }
+
+    FutureOr<Object?> run(ArgResults args);
+
+    @override
+    String get usage {
+        return '$name: $description';
+    }
+}
+
 class ArgResults {
-    String? command;
+    Command? command;
     String? commandArg;
     Map<Option, Object?> options = {};
 
