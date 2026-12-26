@@ -19,6 +19,10 @@ doc/api/
 [._]s[a-rt-v][a-z]
 [._]ss[a-gi-z]
 [._]sw[a-p]
+/*/*.swp
+*.swp
+/*/*.swo
+*.swo
 
 *~
 *.un~
