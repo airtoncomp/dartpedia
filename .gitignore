@@ -27,6 +27,10 @@ doc/api/
 */bin/*.swo
 */bin/.*.swp
 */bin/.*.swo
+cli/.*.swp
+cli/bin/.*.swp
+cli/.*.swo
+cli/bin/.*.swo
 
 *~
 *.un~
