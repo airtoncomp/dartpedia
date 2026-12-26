@@ -1,6 +1,14 @@
 enum OptionType {flag, option}
 
-class Option {
+abstract class CliElement {
+    String get name;
+    String? get help;
+    Object? get defaultValue;
+    String? get valueHelp;
+    String get usage;
+}
+
+class Option extends CliElement {
     Option(
         this.name, {
         required this.type,
@@ -10,13 +18,15 @@ class Option {
         this.valueHelp,
     });
 
-    final String name;
-    final OptionType type;
-    final String? help;
-    final String? abbr;
-    final String? defaultValue;
-    final String? valueHelp;
+    @override final String name;
+    @override final OptionType type;
+    @override final String? help;
+    @override final String? defaultValue;
+    @override final String? valueHelp;
 
+    final String? abbr;
+
+    @override
     String get usage {
         if (abbr != null) {
             return '$abbr, --$name: $help';
