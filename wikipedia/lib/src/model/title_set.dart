@@ -6,15 +6,16 @@ class TitleSet {
     });
 
     String canonical;
+    String normalized;
     String display;
 
-    factory TitlesSet.fromJson(Map<String, Object?> json) {
+    factory TitleSet.fromJson(Map<String, Object?> json) {
         if (json case {
             'canonical': final String canonical,
             'normalized': final String normalized,
             'display': final String display,
         }) {
-            return TitlesSet(
+            return TitleSet(
                 canonical: canonical,
                 normalized: normalized,
                 display: display,
@@ -25,7 +26,7 @@ class TitleSet {
 
     @override
     String toString() =>
-        'TitlesSet['
+        'TitleSet['
         'canonical=$canonical, '
         'normalized=$normalized, '
         'display=$display'

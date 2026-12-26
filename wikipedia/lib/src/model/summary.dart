@@ -15,6 +15,7 @@ class Summary {
     TitleSet titles;
     int pageid;
     String extract;
+    String extractHtml;
     String? url;
     String lang;
     String dir;
@@ -35,7 +36,7 @@ class Summary {
                 },
                 'description': final String description,
             } => Summary(
-                    titles: TitlesSet.fromJson(titles),
+                    titles: TitleSet.fromJson(titles),
                     pageid: pageid,
                     extract: extract,
                     extractHtml: extractHtml,
@@ -56,7 +57,7 @@ class Summary {
                     'mobile': {'page': String _},
                 },
             } => Summary(
-                    titles: TitlesSet.fromJson(titles),
+                    titles: TitleSet.fromJson(titles),
                     pageid: pageid,
                     extract: extract,
                     extractHtml: extractHtml,
