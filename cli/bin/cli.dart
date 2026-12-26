@@ -1,23 +1,30 @@
-import 'dart:io';
-import 'package:http/http.dart' as http;
+import 'package:cli/cli.dart';
 import 'package:command_runner/command_runner.dart';
 
-const version = "0.0.1";
-
-void main(List<String> arguments) {
-    var commandRunner = CommandRunner(
-        onOutput: (String output) async {
+void main(List<String> arguments) async {
+  final errorLogger = initFileLogger('errors');
+  final app =
+      CommandRunner(
+          onOutput: (String output) async {
             await write(output);
-        },
-        onError: (Object error)  {
+          },
+          onError: (Object error) {
             if (error is Error) {
-               throw error;
+              errorLogger.severe(
+                '[Error] ${error.toString()}\n${error.stackTrace}',
+              );
+              throw error;
             }
             if (error is Exception) {
-               print(error);
+              errorLogger.warning(error);
+              print(error);
             }
-        }
-    )..addCommand(HelpCommand());
-    commandRunner.run(arguments);
+          },
+        )
+        ..addCommand(HelpCommand())
+        ..addCommand(SearchCommand(logger: errorLogger))
+        ..addCommand(GetArticleCommand(logger: errorLogger));
+
+  app.run(arguments);
 }
 
