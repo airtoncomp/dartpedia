@@ -1,19 +1,33 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:collection';
 import 'arguments.dart';
-import 'package:http/http.dart' as http;
+import 'exceptions.dart';
+//import 'package:http/http.dart' as http;
 
 class CommandRunner {
+    CommandRunner({this.onError});
+
+    FutureOr<void> Function(Object)? onError;
+
     final Map<String, Command> _commands = <String, Command>{};
 
     UnmodifiableSetView<Command> get commands =>
         UnmodifiableSetView<Command>(<Command>{..._commands.values});
 
     Future<void> run(List<String> input) async {
-        final ArgResults results = parse(input);
-        if (results.command != null) {
-            Object? output = await results.command!.run(results);
-            print(output.toString());
+        try {
+            final ArgResults results = parse(input);
+            if (results.command != null) {
+                Object? output = await results.command!.run(results);
+                print(output.toString());
+            }
+        } on Exception catch (exception) {
+            if (onError != null) {
+                onError!(exception);
+            } else {
+                rethrow;
+            }
         }
     }
 
@@ -23,9 +37,87 @@ class CommandRunner {
     }
 
     ArgResults parse(List<String> input) {
-        var results = ArgResults();
-        results.command = _commands[input.first];
+        ArgResults results = ArgResults();
+        if (input.isEmpty) return results;
+
+        if (_commands.containsKey(input.first)) {
+            results.command = _commands[input.first];
+            input = input.sublist(1);
+        } else {
+            throw ArgumentException(
+                'The first word of input must be a command.',
+                null,
+                input.first,
+            );
+        }
+
+        Map<Option, Object?> inputOptions = {};
+        int i = 0;
+
+        while (i < input.length) {
+            if (input[i].startsWith('-')) {
+                var base = _removeDash(input[i]);
+                var option = results.command!.options.firstWhere(
+                    (option) => option.name == base || option.abbr == base,
+                    orElse: () {
+                        throw ArgumentException(
+                            'Unknown option ${input[i]}',
+                            results.command!.name,
+                            input[i],
+                        );
+                    },
+                );
+
+                if (option.type == OptionType.flag) {
+                    inputOptions[option] = true;
+                    i++;
+                    continue;
+                }
+
+                if (option.type == OptionType.option) {
+                    if (i + 1 >= input.length) {
+                        throw ArgumentException(
+                            'Option ${option.name} requires an argument',
+                            results.command!.name,
+                            option.name,
+                        );
+                    }
+                    if (input[i + 1].startsWith('-')) {
+                        throw ArgumentException(
+                            'Option ${option.name} requires an argument, but got another option ${input[i + 1]}',
+                            results.command!.name,
+                            option.name,
+                        );
+                    }
+                    var arg = input[i + 1];
+                    inputOptions[option] = arg;
+                    i++;
+                } 
+            } else {
+                if (results.commandArg != null && results.commandArg!.isNotEmpty) {
+                    throw ArgumentException(
+                        'Commands can only have up to one argument.',
+                        results.command!.name,
+                        input[i],
+                    );
+                }
+                results.commandArg = input[i];
+            }
+            i++;
+        }
+        results.options = inputOptions;
+
         return results;
+    }
+
+    String _removeDash(String input) {
+        if (input.startsWith('-')) {
+            return input.substring(2);
+        }
+        if (input.startsWith('-')) {
+            return input.substring(1);
+        }
+        return input;
     }
 
     String get usage {
@@ -33,7 +125,7 @@ class CommandRunner {
         return 'Usage: dart bin/$exeFile <command> [commandArg?] [...options?]';
     }
 }
-
+/*
 void printUsage() {
     print("The following commands are valid: 'help', 'version', 'wikipedia <ARTICLE-TITLE>'");
 }
@@ -76,4 +168,4 @@ void searchWikipedia(List<String>? arguments) async {
     var articleContent = await getWikipediaArticle(articleTitle);
     print(articleContent);
 }
-
+*/
